@@ -1,0 +1,48 @@
+{
+  "$schema": "https://registry.tabularis.dev/manifest.schema.json?kind=driver",
+  "id": "sqlcipher",
+  "name": "SQLCipher",
+  "version": "0.1.0-alpha.1",
+  "description": "Standalone SQLCipher driver scaffold for Tabularis. Opens and queries encrypted SQLite files in the planned first release.",
+  "category": "database",
+  "tags": [
+    "driver",
+    "sqlcipher",
+    "sql"
+  ],
+  "license": "Apache-2.0",
+  "color": "#005A86",
+  "readme": "README.md",
+  "homepage": "https://github.com/TabularisDB/tabularis-sqlcipher-plugin",
+  "documentation_url": "https://github.com/TabularisDB/tabularis-sqlcipher-plugin#readme",
+  "min_runtime_version": "0.20.0",
+  "support": {
+    "issues_url": "https://github.com/TabularisDB/tabularis-sqlcipher-plugin/issues"
+  },
+  "kind": "driver",
+  "engine": "sqlite",
+  "paradigms": [
+    "relational"
+  ],
+  "default_username": "",
+  "executable": "sqlcipher-plugin",
+  "capabilities": {
+    "schemas": false,
+    "views": false,
+    "routines": false,
+    "file_based": true,
+    "folder_based": false,
+    "connection_string": false,
+    "alter_primary_key": false,
+    "alter_column": false,
+    "create_foreign_keys": false,
+    "manage_tables": false,
+    "table_import": false,
+    "table_export": false,
+    "explain": false,
+    "readonly": true,
+    "sql_dialect": "sqlite",
+    "identifier_quote": "\""
+  },
+  "data_types": []
+}

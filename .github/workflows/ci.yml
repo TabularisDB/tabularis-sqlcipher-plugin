@@ -20,13 +20,18 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build
-        run: cargo build
+        run: cargo build --locked
 
       - name: Run tests
         run: cargo test --locked
 
+      - name: Exercise the plugin over stdio
+        run: |
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize"}' | ./target/debug/sqlcipher-plugin |
+            jq -e '. == {"jsonrpc":"2.0","id":1,"result":null}'
+
       - name: Clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Check formatting
         run: cargo fmt --all -- --check

@@ -13,8 +13,8 @@ A standalone [SQLCipher](https://github.com/sqlcipher/sqlcipher) driver in devel
 for [Tabularis](https://github.com/TabularisDB/tabularis). Its goal is to let
 you open and query passphrase-protected SQLite files from Tabularis.
 
-**Development status.** The Rust scaffold handles plugin startup and shutdown.
-Opening an encrypted database is the first milestone. The manifest targets
+**Development status.** The driver opens an existing SQLCipher 4 file and
+verifies its passphrase. Browsing and querying come next. The manifest targets
 Tabularis 0.20.0 or later. [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 · [Feature request](https://github.com/TabularisDB/tabularis/issues/757)
 
@@ -46,7 +46,7 @@ The planned v1 connection form uses the following inputs.
 | Input | Purpose |
 | --- | --- |
 | Database file | Select an existing SQLCipher 4 file with the Tabularis file picker. |
-| Passphrase | Save it in the OS keychain through the host's secret-field API. |
+| Passphrase | Save it in the OS keychain through the host's secret-field API. The driver reads it from `params.extra.passphrase`. |
 | Read-only mode | Open the file with read-only flags when selected. |
 
 ## Installation
@@ -67,7 +67,8 @@ the same request ID. Notifications produce no response.
 | Method | Current behavior |
 | --- | --- |
 | `initialize`, `shutdown` | Return a null result. |
-| `test_connection`, `ping` | Return error `-32000` explaining that connectivity is planned. |
+| `test_connection` | Opens the file, applies the passphrase and reads `sqlite_master`, then caches the handle. Returns `{"success": true}`. |
+| `ping` | Reuses the cached handle for the same file, read-only flag and passphrase, and reads `sqlite_master` again. Returns a null result. |
 | Other methods, including `execute_query` | Return JSON-RPC error `-32601` (method not found). |
 
 ## Building from Source

@@ -83,6 +83,40 @@ fn a_wrong_passphrase_asks_to_check_the_cipher_settings() {
 }
 
 #[test]
+fn an_empty_file_is_rejected() {
+    let dir = TempDir::new().unwrap();
+    let path = dir.path().join("empty.db");
+    std::fs::write(&path, b"").unwrap();
+    let path = path.to_str().unwrap();
+    for read_only in [false, true] {
+        assert_eq!(
+            Connections::default().test_connection(&config(path, PASSPHRASE, read_only)),
+            Err(format!(
+                "{path} is empty. Choose a SQLCipher database file."
+            ))
+        );
+    }
+    assert_eq!(std::fs::metadata(path).unwrap().len(), 0);
+}
+
+#[test]
+fn opens_an_encrypted_file_with_no_tables() {
+    let dir = TempDir::new().unwrap();
+    let path = dir.path().join("no-tables.db");
+    let connection = Connection::open(&path).unwrap();
+    connection.pragma_update(None, "key", PASSPHRASE).unwrap();
+    connection.pragma_update(None, "user_version", 1).unwrap();
+    drop(connection);
+    let path = path.to_str().unwrap();
+    for read_only in [false, true] {
+        assert_eq!(
+            Connections::default().test_connection(&config(path, PASSPHRASE, read_only)),
+            Ok(())
+        );
+    }
+}
+
+#[test]
 fn a_missing_file_is_not_created() {
     let dir = TempDir::new().unwrap();
     let path = dir.path().join("missing.db");

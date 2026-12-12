@@ -43,7 +43,18 @@ fn verify_schema(connection: &Connection, path: &str) -> Result<(), String> {
                 format!("Cannot decrypt {path}. Check the passphrase and cipher settings.")
             }
             _ => format!("Cannot read {path}: {error}"),
-        })
+        })?;
+    // SQLite reads an empty file as an empty database, so the schema read
+    // above succeeds without ever decrypting a page.
+    let pages: i64 = connection
+        .query_row("PRAGMA page_count", [], |row| row.get(0))
+        .map_err(|error| format!("Cannot read {path}: {error}"))?;
+    if pages == 0 {
+        return Err(format!(
+            "{path} is empty. Choose a SQLCipher database file."
+        ));
+    }
+    Ok(())
 }
 
 fn open_verified(config: &ConnectionConfig) -> Result<Connection, String> {

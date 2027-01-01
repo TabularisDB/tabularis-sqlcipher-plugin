@@ -30,7 +30,10 @@ impl ConnectionConfig {
         Ok(Self {
             path: path.into(),
             passphrase: passphrase.into(),
-            read_only: params["read_only"].as_bool().unwrap_or(false),
+            read_only: match params.get("read_only") {
+                None => false,
+                Some(flag) => flag.as_bool().ok_or("Invalid read-only setting.")?,
+            },
         })
     }
 }
@@ -64,7 +67,7 @@ fn open_verified(config: &ConnectionConfig) -> Result<Connection, String> {
     } else {
         OpenFlags::SQLITE_OPEN_READ_WRITE
     };
-    let connection =
+    let mut connection =
         Connection::open_with_flags(&config.path, access | OpenFlags::SQLITE_OPEN_NO_MUTEX)
             .map_err(|_| {
                 format!(
@@ -78,6 +81,10 @@ fn open_verified(config: &ConnectionConfig) -> Result<Connection, String> {
         .pragma_update(None, "key", &config.passphrase)
         .map_err(|_| format!("Cannot apply the passphrase to {}.", config.path))?;
     verify_schema(&connection, &config.path)?;
+    connection
+        .pragma_update(None, "foreign_keys", true)
+        .map_err(|_| "Cannot enable foreign key enforcement.")?;
+    crate::query::protect(&mut connection, config.read_only)?;
     Ok(connection)
 }
 

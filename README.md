@@ -9,13 +9,12 @@
 
 [![CI](https://github.com/TabularisDB/tabularis-sqlcipher-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/TabularisDB/tabularis-sqlcipher-plugin/actions/workflows/ci.yml)
 
-A standalone [SQLCipher](https://github.com/sqlcipher/sqlcipher) driver in development
-for [Tabularis](https://github.com/TabularisDB/tabularis). Its goal is to let
-you open and query passphrase-protected SQLite files from Tabularis.
+A standalone [SQLCipher](https://github.com/sqlcipher/sqlcipher) driver for
+[Tabularis](https://github.com/TabularisDB/tabularis).
 
-**Development status.** The driver opens an existing SQLCipher 4 file and
-verifies its passphrase. Browsing and querying come next. The passphrase field requires the [local driver slot change](https://github.com/TabularisDB/tabularis/pull/2259).
-The manifest targets Tabularis 0.40.0. [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
+**Read-only alpha.** Browse and query an existing SQLCipher 4 database.
+The passphrase field requires the [local driver slot change](https://github.com/TabularisDB/tabularis/pull/2259).
+The manifest targets Tabularis 0.40.0. [Release checks](docs/IMPLEMENTATION_PLAN.md)
 · [Feature request](https://github.com/TabularisDB/tabularis/issues/757)
 
 ## Table of Contents
@@ -33,11 +32,9 @@ The manifest targets Tabularis 0.40.0. [Implementation plan](docs/IMPLEMENTATION
 
 ## Features
 
-The first release targets three workflows:
-
-- Open an existing SQLCipher 4 database and verify the passphrase by reading its schema.
-- Browse tables and columns, run queries and persist edits to a writable file.
-- Open a file in read-only mode and have the database engine enforce that choice.
+- Open a SQLCipher 4 file with the default cipher settings.
+- Inspect tables, columns, indexes and foreign keys.
+- Run read-only SQL with pagination. Each request runs one statement.
 
 ## Connection Configuration
 
@@ -46,12 +43,17 @@ Select **SQLCipher** in New Connection and fill in the following fields.
 | Input | Purpose |
 | --- | --- |
 | Database file | Select an existing SQLCipher 4 file with the Tabularis file picker. |
-| Passphrase | Save it in the OS keychain through the host's secret-field API. The driver reads it from `params.extra.passphrase`. |
-| Read-only mode | Open the file with read-only flags when selected. |
+| Passphrase | The host stores it in the system keychain. Leave the field untouched to keep a saved value, type a replacement or select Clear to remove it on save. |
+| Read-only mode | Always enabled in this alpha. The engine rejects writes. |
 
 ## Installation
 
-The driver is available from source. To exercise it locally, follow
+On a compatible Tabularis build, install **SQLCipher** from the plugin
+catalogue once it is published. For a development build, extract the local ZIP
+into the `sqlcipher` folder under the Tabularis plugins directory and enable
+the driver in Settings. Tabularis 0.39.0 cannot render the passphrase field.
+
+To exercise it locally, follow
 [Building from Source](#building-from-source). The release workflow packages
 the binary, passphrase field, translations and manifest for Linux and macOS on x64 and ARM64, and Windows on x64.
 
@@ -69,11 +71,27 @@ the same request ID. Notifications produce no response.
 | `initialize`, `shutdown` | Return a null result. |
 | `test_connection` | Opens the file, applies the passphrase and reads `sqlite_master`, then caches the handle. Returns `{"success": true}`. |
 | `ping` | Reuses the cached handle for the same file, read-only flag and passphrase, and reads `sqlite_master` again. Returns a null result. |
-| Other methods, including `execute_query` | Return JSON-RPC error `-32601` (method not found). |
+| `get_tables`, `get_columns`, `get_indexes`, `get_foreign_keys` | Inspect the opened database. |
+| `get_schema_snapshot`, `get_all_columns_batch`, `get_all_foreign_keys_batch` | Load schema metadata for several tables. |
+| `execute_query`, `execute_read_only_query` | Run one statement on a read-only handle. |
+| Unknown methods | Return JSON-RPC error `-32601`. |
+
+### Limits
+
+Use one statement per request and order paginated queries explicitly. Each
+result or page is limited to 100,000 rows. BLOB previews include the first
+10 KiB. Large integers that cannot be represented safely in JavaScript are
+returned as decimal strings.
+
+The driver does not create database files, attach other databases, open
+explicit transactions, change cipher settings or export databases through SQL.
+SQLCipher 3 files, raw keys and prompting for an unsaved passphrase are
+outside this release. If verification fails, check the passphrase and cipher
+settings. If the keychain entry is unavailable, enter the passphrase again.
 
 ## Building from Source
 
-From the repository root with stable Rust, Node.js 22.12+ and pnpm installed, run:
+Run these commands from the repository root with stable Rust, Node.js 22.12+, pnpm and Python 3.11+ installed.
 
 ```sh
 cargo build --locked --release

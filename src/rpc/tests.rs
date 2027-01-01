@@ -20,7 +20,7 @@ fn lifecycle_requests_preserve_the_id() {
 fn reports_protocol_errors() {
     assert_eq!(respond("{").unwrap()["error"]["code"], -32700);
     assert_eq!(respond("{}").unwrap()["error"]["code"], -32600);
-    let request = json!({"id":2,"jsonrpc":"2.0","method":"execute_query"});
+    let request = json!({"id":2,"jsonrpc":"2.0","method":"unknown_operation"});
     assert_eq!(
         respond(&request.to_string()).unwrap()["error"]["code"],
         -32601

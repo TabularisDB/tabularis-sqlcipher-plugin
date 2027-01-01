@@ -2,8 +2,8 @@
   "$schema": "https://registry.tabularis.dev/manifest.schema.json?kind=driver",
   "id": "sqlcipher",
   "name": "SQLCipher",
-  "version": "0.1.0-alpha.1",
-  "description": "Open an existing SQLCipher 4 database with a passphrase stored in the system keychain.",
+  "version": "0.1.0-alpha.2",
+  "description": "Browse and query existing SQLCipher 4 databases in read-only mode with a passphrase stored in the system keychain.",
   "category": "database",
   "tags": [
     "driver",
@@ -45,7 +45,39 @@
     "sql_dialect": "sqlite",
     "identifier_quote": "\""
   },
-  "data_types": [],
+  "data_types": [
+    {
+      "name": "INTEGER",
+      "category": "numeric",
+      "requires_length": false,
+      "requires_precision": false,
+      "supports_auto_increment": true
+    },
+    {
+      "name": "REAL",
+      "category": "numeric",
+      "requires_length": false,
+      "requires_precision": false
+    },
+    {
+      "name": "NUMERIC",
+      "category": "numeric",
+      "requires_length": false,
+      "requires_precision": false
+    },
+    {
+      "name": "TEXT",
+      "category": "string",
+      "requires_length": false,
+      "requires_precision": false
+    },
+    {
+      "name": "BLOB",
+      "category": "binary",
+      "requires_length": false,
+      "requires_precision": false
+    }
+  ],
   "ui_extensions": [
     {
       "slot": "connection-modal.extra_fields",

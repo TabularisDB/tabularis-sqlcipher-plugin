@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-alpha.3]
+
+- Enable SQL writes and single-row grid inserts, updates and deletes on writable connections.
+- Check original values for concurrent edits and roll back ambiguous row changes.
+- Enforce read-only mode per connection and run protected queries on a separate read-only handle.
+- Reject incomplete BLOB previews on writes and retain large integer identifiers.
+
 ## [0.1.0-alpha.2]
 
 - Add the JSON-RPC scaffold, development plan, CI and release packaging.

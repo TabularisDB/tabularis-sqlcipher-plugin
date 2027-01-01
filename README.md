@@ -12,7 +12,7 @@
 A standalone [SQLCipher](https://github.com/sqlcipher/sqlcipher) driver for
 [Tabularis](https://github.com/TabularisDB/tabularis).
 
-**Read-only alpha.** Browse and query an existing SQLCipher 4 database.
+**Alpha.** Browse, query and edit an existing SQLCipher 4 database.
 The passphrase field requires the [local driver slot change](https://github.com/TabularisDB/tabularis/pull/2259).
 The manifest targets Tabularis 0.40.0. [Release checks](docs/IMPLEMENTATION_PLAN.md)
 · [Feature request](https://github.com/TabularisDB/tabularis/issues/757)
@@ -34,7 +34,9 @@ The manifest targets Tabularis 0.40.0. [Release checks](docs/IMPLEMENTATION_PLAN
 
 - Open a SQLCipher 4 file with the default cipher settings.
 - Inspect tables, columns, indexes and foreign keys.
-- Run read-only SQL with pagination. Each request runs one statement.
+- Run SQL with pagination. Each request runs one statement.
+- Insert, update and delete grid rows on a writable connection.
+- Enforce read-only access per connection using the database engine.
 
 ## Connection Configuration
 
@@ -44,7 +46,7 @@ Select **SQLCipher** in New Connection and fill in the following fields.
 | --- | --- |
 | Database file | Select an existing SQLCipher 4 file with the Tabularis file picker. |
 | Passphrase | The host stores it in the system keychain. Leave the field untouched to keep a saved value, type a replacement or select Clear to remove it on save. |
-| Read-only mode | Always enabled in this alpha. The engine rejects writes. |
+| Read-only mode | Select Read-only mode in Advanced to block writes. Otherwise the driver requests write access. |
 
 ## Installation
 
@@ -73,7 +75,9 @@ the same request ID. Notifications produce no response.
 | `ping` | Reuses the cached handle for the same file, read-only flag and passphrase, and reads `sqlite_master` again. Returns a null result. |
 | `get_tables`, `get_columns`, `get_indexes`, `get_foreign_keys` | Inspect the opened database. |
 | `get_schema_snapshot`, `get_all_columns_batch`, `get_all_foreign_keys_batch` | Load schema metadata for several tables. |
-| `execute_query`, `execute_read_only_query` | Run one statement on a read-only handle. |
+| `execute_query` | Run a single statement with the connection's access mode. |
+| `execute_read_only_query` | Always use a read-only handle, including on writable connections. |
+| `insert_record`, `update_record`, `delete_record` | Edit one row, checking original values when provided. A change matching multiple rows rolls back. |
 | Unknown methods | Return JSON-RPC error `-32601`. |
 
 ### Limits
@@ -81,7 +85,9 @@ the same request ID. Notifications produce no response.
 Use one statement per request and order paginated queries explicitly. Each
 result or page is limited to 100,000 rows. BLOB previews include the first
 10 KiB. Large integers that cannot be represented safely in JavaScript are
-returned as decimal strings.
+returned as decimal strings. Truncated BLOB previews cannot be written back.
+To reset a column on an existing row, enter its value explicitly. SQLite does
+not support `SET column = DEFAULT`. New rows can use database defaults.
 
 The driver does not create database files, attach other databases, open
 explicit transactions, change cipher settings or export databases through SQL.

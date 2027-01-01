@@ -18,7 +18,9 @@ Use a disposable copy with a known row for these checks.
    file and logs. Restart Tabularis, reconnect, replace and clear the stored
    passphrase. A missing keychain entry must prompt the user to set it again.
 5. Inspect the schema, read the known row, verify paging and check that
-   writes fail in read-only mode. Repeat after restarting the application.
+   writes fail in read-only mode. On a writable copy, insert a row, update it
+   and verify the saved value after a restart. Delete the new row and check
+   the result on a fresh read-only connection.
 6. Align Cargo, manifest and changelog versions. Run the version check
    with the intended tag, then push that tag on the tested commit.
 7. Verify the GitHub release has five ZIPs and the standalone manifest.

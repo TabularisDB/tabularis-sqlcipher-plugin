@@ -88,21 +88,58 @@ fn browses_an_encrypted_database_and_rejects_writes_over_stdio() {
 }
 
 #[test]
-fn the_read_only_alpha_enforces_its_manifest_even_on_writable_requests() {
+fn keeps_protected_calls_separate_and_persists_grid_edits_after_restart() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("protected.db");
+    let path = dir.path().join("edits.db");
     fixture(&path);
-    let response = run(
+    let results = run(
         &path,
         false,
         &[
-            ("execute_query", json!({"query":"DELETE FROM items"})),
+            (
+                "insert_record",
+                json!({"table":"items", "data":{"id":3,"label":"three"}}),
+            ),
+            (
+                "execute_read_only_query",
+                json!({"query":"DELETE FROM items"}),
+            ),
+            (
+                "execute_read_only_query",
+                json!({"query":"SELECT count(*) FROM items"}),
+            ),
+            (
+                "update_record",
+                json!({"table":"items", "pk_map":{"id":3}, "col_name":"label", "new_val":"updated", "expected_values":{"label":"three"}}),
+            ),
+            ("delete_record", json!({"table":"items", "pk_map":{"id":1}})),
             (
                 "execute_query",
-                json!({"query":"SELECT count(*) FROM items"}),
+                json!({"query":"UPDATE items SET label = 'second' WHERE id = 2"}),
             ),
         ],
     );
-    assert_eq!(response[0]["error"]["code"], -32000);
-    assert_eq!(response[1]["result"]["rows"], json!([[2]]));
+    assert_eq!(results[0]["result"], 1);
+    assert_eq!(results[1]["error"]["code"], -32000);
+    assert_eq!(results[2]["result"]["rows"], json!([[3]]));
+    assert_eq!(results[3]["result"], 1);
+    assert_eq!(results[4]["result"], 1);
+    assert_eq!(results[5]["result"]["affected_rows"], 1);
+    let reopened = run(
+        &path,
+        true,
+        &[
+            (
+                "execute_query",
+                json!({"query":"SELECT * FROM items ORDER BY id"}),
+            ),
+            ("delete_record", json!({"table":"items","pk_map":{"id":2}})),
+        ],
+    );
+    assert_eq!(
+        reopened[0]["result"]["rows"],
+        json!([[2, "second"], [3, "updated"]])
+    );
+    assert_eq!(reopened[1]["error"]["code"], -32000);
+    assert!(!std::fs::read(path).unwrap().starts_with(b"SQLite format 3"));
 }

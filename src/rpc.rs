@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 
 use crate::connection::{ConnectionConfig, Connections};
-use crate::{metadata, query};
+use crate::{crud, metadata, query};
 
 fn error(id: &Value, code: i32, message: &str) -> Value {
     json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
@@ -10,14 +10,9 @@ fn error(id: &Value, code: i32, message: &str) -> Value {
 fn connection_result(
     id: &Value,
     params: &Value,
-    run: impl FnOnce(&ConnectionConfig) -> Result<Value, String>,
+    run: impl FnOnce(&mut ConnectionConfig) -> Result<Value, String>,
 ) -> Value {
-    match ConnectionConfig::from_params(&params["params"]).and_then(|mut config| {
-        // This release advertises an always-read-only driver. The host can
-        // omit read_only for ordinary execute_query calls in that case.
-        config.read_only = true;
-        run(&config)
-    }) {
+    match ConnectionConfig::from_params(&params["params"]).and_then(|mut config| run(&mut config)) {
         Ok(result) => json!({"jsonrpc": "2.0", "id": id, "result": result}),
         Err(message) => error(id, -32000, &message),
     }
@@ -46,11 +41,18 @@ pub fn respond(connections: &mut Connections, line: &str) -> Option<Value> {
         "ping" => connection_result(id, params, |config| {
             connections.ping(config).map(|()| Value::Null)
         }),
-        "execute_query" | "execute_read_only_query" => connection_result(id, params, |config| {
-            query::execute(connections.get(config)?, params, config.read_only)
-        }),
+        method @ ("execute_query" | "execute_read_only_query") => {
+            connection_result(id, params, |config| {
+                // A protected call may arrive on an otherwise writable connection.
+                config.read_only |= method == "execute_read_only_query";
+                query::execute(connections.get(config)?, params, config.read_only)
+            })
+        }
         _ => {
             let handler: fn(&rusqlite::Connection, &Value) -> Result<Value, String> = match method {
+                "insert_record" => crud::insert_record,
+                "update_record" => crud::update_record,
+                "delete_record" => crud::delete_record,
                 "get_databases" => metadata::get_databases,
                 "get_tables" => metadata::get_tables,
                 "get_columns" => metadata::get_columns,

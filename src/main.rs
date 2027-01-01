@@ -1,4 +1,5 @@
 mod connection;
+mod crud;
 mod metadata;
 mod query;
 mod rpc;

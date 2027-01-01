@@ -2,8 +2,8 @@
   "$schema": "https://registry.tabularis.dev/manifest.schema.json?kind=driver",
   "id": "sqlcipher",
   "name": "SQLCipher",
-  "version": "0.1.0-alpha.2",
-  "description": "Browse and query existing SQLCipher 4 databases in read-only mode with a passphrase stored in the system keychain.",
+  "version": "0.1.0-alpha.3",
+  "description": "Open, browse and edit existing SQLCipher 4 databases. Save the passphrase in the system keychain and enable read-only mode per connection.",
   "category": "database",
   "tags": [
     "driver",
@@ -41,9 +41,11 @@
     "table_import": false,
     "table_export": false,
     "explain": false,
-    "readonly": true,
+    "readonly": false,
     "sql_dialect": "sqlite",
-    "identifier_quote": "\""
+    "identifier_quote": "\"",
+    "read_only_queries": true,
+    "optimistic_concurrency": true
   },
   "data_types": [
     {

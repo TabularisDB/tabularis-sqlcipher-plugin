@@ -29,5 +29,48 @@ pub fn to_json(value: ValueRef<'_>) -> Result<Value, String> {
     })
 }
 
+pub fn quote_identifier(name: &str) -> String {
+    format!("\"{}\"", name.replace('"', "\"\""))
+}
+
+pub fn to_sql(value: &Value) -> Result<rusqlite::types::Value, String> {
+    use rusqlite::types::Value as SqlValue;
+
+    Ok(match value {
+        Value::Null => SqlValue::Null,
+        Value::Bool(v) => SqlValue::Integer(i64::from(*v)),
+        Value::Number(n) => {
+            if let Some(i) = n.as_i64() {
+                SqlValue::Integer(i)
+            } else if n.is_u64() {
+                return Err("Integer exceeds the SQLite signed 64-bit range.".into());
+            } else {
+                SqlValue::Real(n.as_f64().ok_or("Invalid number.")?)
+            }
+        }
+        Value::String(s) if s.starts_with("BLOB_FILE_REF:") => {
+            return Err("Local file references cannot be used as SQLCipher values.".into());
+        }
+        Value::String(s) if s.starts_with("BLOB:") => {
+            let mut fields = s[5..].splitn(3, ':');
+            let size = fields.next().and_then(|v| v.parse::<usize>().ok());
+            let mime = fields.next().filter(|v| v.contains('/'));
+            let data = fields.next();
+            match (size, mime, data) {
+                (Some(size), Some(_), Some(data)) => {
+                    let bytes = STANDARD.decode(data).map_err(|_| "Invalid BLOB data.")?;
+                    if bytes.len() != size {
+                        return Err("Cannot write an incomplete BLOB preview.".into());
+                    }
+                    SqlValue::Blob(bytes)
+                }
+                _ => SqlValue::Text(s.clone()),
+            }
+        }
+        Value::String(s) => SqlValue::Text(s.clone()),
+        Value::Object(_) | Value::Array(_) => SqlValue::Text(value.to_string()),
+    })
+}
+
 #[cfg(test)]
 mod tests;

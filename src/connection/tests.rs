@@ -65,6 +65,7 @@ fn opens_a_file_with_the_right_passphrase() {
             connections.test_connection(&config(&path, passphrase, false)),
             Ok(())
         );
+        drop(connections);
         std::fs::remove_file(&path).unwrap();
     }
 }

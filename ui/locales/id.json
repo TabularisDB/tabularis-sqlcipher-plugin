@@ -1,0 +1,11 @@
+{
+    "label": "Frasa sandi SQLCipher",
+    "clear": "Hapus",
+    "clearLabel": "Hapus frasa sandi",
+    "hint": "Masukkan frasa sandi untuk basis data ini. Tabularis akan menyimpannya di rantai kunci sistem.",
+    "stored": "Frasa sandi sudah tersimpan. Masukkan yang baru untuk menggantinya.",
+    "replacing": "Frasa sandi lama akan diganti saat Anda menyimpan.",
+    "clearing": "Frasa sandi lama akan dihapus saat Anda menyimpan.",
+    "unsupported": "Perbarui Tabularis untuk memasukkan frasa sandi SQLCipher dengan aman.",
+    "failed": "Tabularis tidak dapat memperbarui frasa sandi. Coba lagi sebelum menyimpan."
+}

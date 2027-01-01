@@ -3,7 +3,7 @@
   "id": "sqlcipher",
   "name": "SQLCipher",
   "version": "0.1.0-alpha.1",
-  "description": "Standalone SQLCipher driver scaffold for Tabularis. Opens and queries encrypted SQLite files in the planned first release.",
+  "description": "Open an existing SQLCipher 4 database with a passphrase stored in the system keychain.",
   "category": "database",
   "tags": [
     "driver",
@@ -15,13 +15,14 @@
   "readme": "README.md",
   "homepage": "https://github.com/TabularisDB/tabularis-sqlcipher-plugin",
   "documentation_url": "https://github.com/TabularisDB/tabularis-sqlcipher-plugin#readme",
-  "min_runtime_version": "0.20.0",
+  "min_runtime_version": "0.40.0",
   "support": {
     "issues_url": "https://github.com/TabularisDB/tabularis-sqlcipher-plugin/issues"
   },
   "kind": "driver",
-  "engine": "sqlite",
+  "engine": "sqlcipher",
   "paradigms": [
+    "sql",
     "relational"
   ],
   "default_username": "",
@@ -44,5 +45,13 @@
     "sql_dialect": "sqlite",
     "identifier_quote": "\""
   },
-  "data_types": []
+  "data_types": [],
+  "ui_extensions": [
+    {
+      "slot": "connection-modal.extra_fields",
+      "module": "ui/dist/extra-fields.js",
+      "driver": "sqlcipher",
+      "api_version": "0.4.3"
+    }
+  ]
 }

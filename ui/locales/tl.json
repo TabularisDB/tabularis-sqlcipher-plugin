@@ -1,0 +1,11 @@
+{
+    "label": "Passphrase ng SQLCipher",
+    "clear": "Burahin",
+    "clearLabel": "Burahin ang passphrase",
+    "hint": "Ilagay ang passphrase ng database na ito. Ise-save ito ng Tabularis sa keychain ng system.",
+    "stored": "May naka-save nang passphrase. Maglagay ng bago para palitan ito.",
+    "replacing": "Papalitan ang dating passphrase kapag nag-save ka.",
+    "clearing": "Aalisin ang dating passphrase kapag nag-save ka.",
+    "unsupported": "I-update ang Tabularis para ligtas na mailagay ang passphrase ng SQLCipher.",
+    "failed": "Hindi na-update ng Tabularis ang passphrase. Subukan ulit bago mag-save."
+}

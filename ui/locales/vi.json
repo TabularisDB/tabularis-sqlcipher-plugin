@@ -1,0 +1,11 @@
+{
+    "label": "Cụm mật khẩu SQLCipher",
+    "clear": "Xóa",
+    "clearLabel": "Xóa cụm mật khẩu",
+    "hint": "Nhập cụm mật khẩu cho cơ sở dữ liệu này. Tabularis sẽ lưu cụm mật khẩu trong chuỗi khóa của hệ thống.",
+    "stored": "Đã có cụm mật khẩu được lưu. Nhập cụm mật khẩu mới để thay thế.",
+    "replacing": "Khi lưu, cụm mật khẩu mới sẽ thay thế cụm mật khẩu cũ.",
+    "clearing": "Khi lưu, cụm mật khẩu cũ sẽ bị xóa.",
+    "unsupported": "Cập nhật Tabularis để nhập cụm mật khẩu SQLCipher một cách an toàn.",
+    "failed": "Tabularis không thể cập nhật cụm mật khẩu. Hãy thử lại trước khi lưu."
+}

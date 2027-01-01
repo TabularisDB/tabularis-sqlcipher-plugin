@@ -1,0 +1,11 @@
+{
+    "label": "Passphrase SQLCipher",
+    "clear": "Cancella",
+    "clearLabel": "Cancella passphrase",
+    "hint": "Inserisci la passphrase del database. Tabularis la salva nel portachiavi di sistema.",
+    "stored": "È già presente una passphrase. Inseriscine una nuova per sostituirla.",
+    "replacing": "Al salvataggio, la nuova passphrase sostituirà quella memorizzata.",
+    "clearing": "Al salvataggio, la passphrase memorizzata verrà eliminata.",
+    "unsupported": "Aggiorna Tabularis per inserire una passphrase SQLCipher in modo sicuro.",
+    "failed": "Tabularis non ha potuto aggiornare la passphrase. Riprova prima di salvare."
+}

@@ -1,0 +1,11 @@
+{
+    "label": "SQLCipher 密码短语",
+    "clear": "清除",
+    "clearLabel": "清除密码短语",
+    "hint": "请输入此数据库的密码短语。Tabularis 会将其保存在系统钥匙串中。",
+    "stored": "已有保存的密码短语。输入新的密码短语即可替换。",
+    "replacing": "保存时将替换原有的密码短语。",
+    "clearing": "保存时将移除原有的密码短语。",
+    "unsupported": "请更新 Tabularis 以安全输入 SQLCipher 密码短语。",
+    "failed": "Tabularis 无法更新密码短语。请在保存前重试。"
+}

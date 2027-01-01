@@ -14,8 +14,8 @@ for [Tabularis](https://github.com/TabularisDB/tabularis). Its goal is to let
 you open and query passphrase-protected SQLite files from Tabularis.
 
 **Development status.** The driver opens an existing SQLCipher 4 file and
-verifies its passphrase. Browsing and querying come next. The manifest targets
-Tabularis 0.20.0 or later. [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
+verifies its passphrase. Browsing and querying come next. The passphrase field requires the [local driver slot change](https://github.com/TabularisDB/tabularis/pull/2259).
+The manifest targets Tabularis 0.40.0. [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
 · [Feature request](https://github.com/TabularisDB/tabularis/issues/757)
 
 ## Table of Contents
@@ -41,7 +41,7 @@ The first release targets three workflows:
 
 ## Connection Configuration
 
-The planned v1 connection form uses the following inputs.
+Select **SQLCipher** in New Connection and fill in the following fields.
 
 | Input | Purpose |
 | --- | --- |
@@ -51,9 +51,9 @@ The planned v1 connection form uses the following inputs.
 
 ## Installation
 
-The scaffold is available from source. To exercise it locally, follow
+The driver is available from source. To exercise it locally, follow
 [Building from Source](#building-from-source). The release workflow packages
-the binary and manifest for Linux and macOS on x64 and ARM64, and Windows on x64.
+the binary, passphrase field, translations and manifest for Linux and macOS on x64 and ARM64, and Windows on x64.
 
 ## How It Works
 
@@ -73,10 +73,13 @@ the same request ID. Notifications produce no response.
 
 ## Building from Source
 
-From the repository root with stable Rust installed, run:
+From the repository root with stable Rust, Node.js 22.12+ and pnpm installed, run:
 
 ```sh
 cargo build --locked --release
+pnpm --dir ui install --frozen-lockfile
+pnpm --dir ui build
+python3 .github/scripts/package.py target/release sqlcipher-local.zip
 ```
 
 The executable is `target/release/sqlcipher-plugin` (`.exe` on Windows).
@@ -96,6 +99,8 @@ The response contains request ID `1` and `"result": null`.
 cargo fmt --all -- --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
+pnpm --dir ui typecheck
+pnpm --dir ui test
 ```
 
 CI also checks the stdio protocol, Markdown, dependencies and the registry manifest.
@@ -116,7 +121,8 @@ and CI changes alone do not request a release.
 
 Align the versions in `Cargo.toml`, `Cargo.lock` and `.tabularium`, then add a
 `## [x.y.z]` section to the changelog using the full version, including any
-prerelease suffix. Pushing the matching `v` tag runs the release workflow.
+prerelease suffix. Use the manual Release workflow to check all five ZIPs without publishing.
+Pushing the matching `v` tag runs the release workflow.
 It attaches a ZIP for each platform and the standalone manifest to GitHub Releases.
 
 ## Changelog

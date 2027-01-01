@@ -1,0 +1,11 @@
+{
+    "label": "Frase secreta do SQLCipher",
+    "clear": "Limpar",
+    "clearLabel": "Limpar frase secreta",
+    "hint": "Digite a frase secreta deste banco de dados. O Tabularis a salva no chaveiro do sistema.",
+    "stored": "Já existe uma frase secreta salva. Digite uma nova para substituí-la.",
+    "replacing": "Ao salvar, a nova frase secreta substituirá a anterior.",
+    "clearing": "Ao salvar, a frase secreta armazenada será removida.",
+    "unsupported": "Atualize o Tabularis para inserir uma frase secreta do SQLCipher com segurança.",
+    "failed": "O Tabularis não conseguiu atualizar a frase secreta. Tente de novo antes de salvar."
+}

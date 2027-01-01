@@ -1,0 +1,11 @@
+{
+    "label": "Frase de contraseña de SQLCipher",
+    "clear": "Borrar",
+    "clearLabel": "Borrar frase de contraseña",
+    "hint": "Introduce la frase de contraseña de esta base de datos. Tabularis la guarda en el llavero del sistema.",
+    "stored": "Ya hay una frase de contraseña guardada. Escribe una nueva para sustituirla.",
+    "replacing": "Al guardar, se sustituirá la frase de contraseña almacenada.",
+    "clearing": "Al guardar, se eliminará la frase de contraseña almacenada.",
+    "unsupported": "Actualiza Tabularis para introducir una frase de contraseña de SQLCipher de forma segura.",
+    "failed": "Tabularis no pudo actualizar la frase de contraseña. Inténtalo de nuevo antes de guardar."
+}

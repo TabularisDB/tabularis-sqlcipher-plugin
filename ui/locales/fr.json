@@ -1,0 +1,11 @@
+{
+    "label": "Phrase secrète SQLCipher",
+    "clear": "Effacer",
+    "clearLabel": "Effacer la phrase secrète",
+    "hint": "Saisissez la phrase secrète de cette base de données. Tabularis la conserve dans le trousseau du système.",
+    "stored": "Une phrase secrète est enregistrée. Saisissez-en une nouvelle pour la remplacer.",
+    "replacing": "L’enregistrement remplacera la phrase secrète mémorisée.",
+    "clearing": "L’enregistrement supprimera la phrase secrète mémorisée.",
+    "unsupported": "Mettez Tabularis à jour pour saisir une phrase secrète SQLCipher en toute sécurité.",
+    "failed": "Tabularis n’a pas pu mettre à jour la phrase secrète. Réessayez avant d’enregistrer."
+}

@@ -1,5 +1,8 @@
 mod connection;
+mod metadata;
+mod query;
 mod rpc;
+mod values;
 
 use std::io::{self, BufRead, Write};
 

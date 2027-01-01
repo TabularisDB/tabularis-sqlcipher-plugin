@@ -1,37 +1,26 @@
-# SQLCipher v1 implementation plan
+# SQLCipher release checks
 
-## Open an existing encrypted database
+The [agreed scope](https://github.com/TabularisDB/tabularis/issues/757#issuecomment-7581795495)
+covers existing SQLCipher 4 databases using a passphrase and default settings.
+Use a disposable copy with a known row for these checks.
 
-Implement `test_connection` with `rusqlite` and the
-`bundled-sqlcipher-vendored-openssl` feature in this plugin. Use the host
-file picker and a password field in the `connection-modal.extra_fields` slot.
-Save the passphrase with `setSecretField("passphrase", value)` so Tabularis
-stores it in the OS keychain and supplies it to the driver in `params.extra`.
+## Before publishing
 
-Open an existing file without the create flag. Honor `params.read_only` at
-open time. Apply the key before any schema access, then read
-`SELECT count(*) FROM sqlite_master` before returning success or caching the
-handle. Close the handle on failure. If decryption fails, tell the user to
-check the passphrase and cipher settings. Keep passphrases and key statements
-out of logs and errors.
-
-Test a SQLCipher 4 fixture with a valid passphrase, a passphrase containing
-a quote, a wrong passphrase and a missing passphrase. Check that a missing
-file stays missing and that changing the key or read-only flag forces a fresh
-connection check.
-
-## Read and write
-
-Implement table and column discovery and SQL execution. On a writable
-fixture, read a known row, update it, reopen the file and verify the change.
-Open the same fixture in read-only mode and check that reads succeed and
-writes fail. Once these paths pass, enable the corresponding manifest
-capabilities and exercise the driver from Tabularis.
-
-## Release scope
-
-Package the connection UI with the driver and test opening a file from a
-packaged build. Raw keys, SQLCipher 3 compatibility, custom cipher settings
-and prompting for an unsaved passphrase are follow-up work.
-
-[Scope agreed in issue #757](https://github.com/TabularisDB/tabularis/issues/757#issuecomment-7581795495)
+1. Confirm the [file-driver UI change](https://github.com/TabularisDB/tabularis/pull/2259)
+   is in a released Tabularis build. Match `min_runtime_version` to that release.
+2. Run the manual Release workflow. Download the ZIP for each platform and
+   install it in a clean Tabularis profile. Verify the passphrase field appears
+   for SQLCipher only.
+3. Test an incorrect passphrase, a zero-byte file and a missing file. No
+   test may create or modify any of these files. Test a valid passphrase
+   containing a quote and confirm that the connection succeeds.
+4. Save the connection. Confirm the passphrase is absent from the connections
+   file and logs. Restart Tabularis, reconnect, replace and clear the stored
+   passphrase. A missing keychain entry must prompt the user to set it again.
+5. Inspect the schema, read the known row, verify paging and check that
+   writes fail in read-only mode. Repeat after restarting the application.
+6. Align Cargo, manifest and changelog versions. Run the version check
+   with the intended tag, then push that tag on the tested commit.
+7. Verify the GitHub release has five ZIPs and the standalone manifest.
+   [Register the plugin](https://registry.tabularis.dev/submit) on first
+   publication and test installation from the catalogue.
